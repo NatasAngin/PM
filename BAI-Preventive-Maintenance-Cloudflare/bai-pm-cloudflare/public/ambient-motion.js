@@ -7,7 +7,7 @@ const palettes=[
  {name:'cosmic-magenta',accent:'#f18bdc',hover:'#ffb0ec',soft:'rgba(226,91,196,.16)',line:'rgba(242,137,218,.34)',nav:'#46204e',glow:'rgba(222,76,196,.22)',hue:125},
  {name:'deep-indigo',accent:'#8799ff',hover:'#a8b4ff',soft:'rgba(108,127,255,.17)',line:'rgba(137,153,255,.36)',nav:'#1c2455',glow:'rgba(105,126,255,.23)',hue:185}
 ];
-let current=0,timer=null,raf=0,stars=[],canvas=null,ctx=null,last=0;
+let current=0,timer=null,raf=0,stars=[],canvas=null,ctx=null,last=0,lastFrame=0;
 const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function apply(i){
  current=i%palettes.length;const p=palettes[current];
@@ -27,11 +27,12 @@ function resize(){
  const dpr=Math.min(window.devicePixelRatio||1,1.5),w=window.innerWidth,h=window.innerHeight;
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';
  ctx.setTransform(dpr,0,0,dpr,0,0);
- const count=Math.min(150,Math.max(65,Math.round(w*h/10500)));
+ const count=Math.min(105,Math.max(48,Math.round(w*h/16000)));
  stars=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.35+.25,a:Math.random()*.55+.2,s:Math.random()*.012+.003,p:Math.random()*Math.PI*2}));
 }
 function draw(t){
  if(!ctx||document.hidden)return;
+ if(t-lastFrame<40){raf=requestAnimationFrame(draw);return}lastFrame=t;
  const w=window.innerWidth,h=window.innerHeight;
  ctx.clearRect(0,0,w,h);
  for(const s of stars){
