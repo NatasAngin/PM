@@ -6,3 +6,5 @@ body.cloud-syncing::after{content:"Menyinkronkan data Cloudflare…";position:fi
 .fieldhint{display:block;margin-top:5px;color:#71838d;font-size:11px;line-height:1.5}.aliasline{color:#9a83d8!important;font-size:11px!important;overflow-wrap:anywhere}
 
 .aliascell{min-width:150px;max-width:230px}.alias-chip{display:inline-flex;align-items:center;margin:2px 4px 2px 0;padding:4px 8px;border:1px solid rgba(157,139,255,.28);border-radius:999px;background:rgba(120,100,220,.12);color:#c9baff;font-size:11px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}.alias-empty{color:var(--muted,#8993b2)}
+
+.history-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}.history-photo-grid figure{margin:0;min-width:0}.history-photo-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid rgba(157,139,255,.25)}.history-photo-grid figcaption{margin-top:5px;color:var(--muted,#9aa5c4);font-size:11px;overflow-wrap:anywhere}
