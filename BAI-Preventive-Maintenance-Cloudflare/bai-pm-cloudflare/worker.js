@@ -6,17 +6,15 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 async function readState(env) {
   const row = await env.DB.prepare("SELECT payload FROM pm_state WHERE id = 1").first();
   if (!row) return null;
-  const state = JSON.parse(row.payload);
-  const { results = [] } = await env.DB.prepare(
-    "SELECT history_id, photo_index, name, data FROM pm_photos ORDER BY history_id, photo_index"
-  ).all();
-  const byHistory = new Map();
-  for (const p of results) {
-    if (!byHistory.has(p.history_id)) byHistory.set(p.history_id, []);
-    byHistory.get(p.history_id).push({ name: p.name, data: p.data });
+  return JSON.parse(row.payload);
+}
+async function readPhotos(env, historyId) {
+  if (historyId) {
+    const { results = [] } = await env.DB.prepare("SELECT name, data FROM pm_photos WHERE history_id = ? ORDER BY photo_index").bind(historyId).all();
+    return results.map(p => ({ name: p.name, data: p.data }));
   }
-  for (const h of state.history || []) h.photos = byHistory.get(h.id) || [];
-  return state;
+  const { results = [] } = await env.DB.prepare("SELECT history_id, photo_index, name, data FROM pm_photos ORDER BY history_id, photo_index").all();
+  return results.map(p => ({ historyId: p.history_id, index: p.photo_index, name: p.name, data: p.data }));
 }
 
 
@@ -89,23 +87,18 @@ async function saveState(request, env, actor) {
     if (!previous || !allowedUserStateChange(JSON.parse(previous.payload), state)) return json({error:"Akun User hanya dapat mengelola aset, mencatat maintenance, dan membuat atau memperbarui tracking insiden sesuai batas akses. Perubahan ini ditolak server."},403);
   }
 
-  const photos = [];
-  const photoKeys = new Set();
+  const photoUpdates = [];
   for (const h of state.history) {
-    const items = Array.isArray(h.photos) ? h.photos : [];
+    if (!Array.isArray(h.photos)) continue;
+    const items = h.photos;
     if (items.length > 5) return json({ error: "Maksimal 5 foto per riwayat pekerjaan." }, 400);
-    h.photos = [];
-    for (let i = 0; i < items.length; i++) {
-      const p = items[i];
-      if (!p || typeof p.name !== "string" || p.name.length > 150 ||
-          typeof p.data !== "string" || p.data.length > 450000 ||
-          !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(p.data)) {
-        return json({ error: "Format atau ukuran foto tidak valid." }, 400);
-      }
-      const key = `${h.id}:${i}`;
-      photoKeys.add(key);
-      photos.push({ historyId: String(h.id), index: i, name: p.name, data: p.data });
+    for (const p of items) {
+      if (!p || typeof p.name !== "string" || p.name.length > 150 || typeof p.data !== "string" ||
+          p.data.length > 450000 || !p.data.startsWith("data:image/jpeg;base64,") ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(p.data.slice("data:image/jpeg;base64,".length))) return json({ error: "Format atau ukuran foto tidak valid." }, 400);
     }
+    photoUpdates.push({ historyId: String(h.id), items });
+    h.photos = [];
   }
 
   const payload = JSON.stringify(state);
@@ -124,19 +117,10 @@ async function saveState(request, env, actor) {
     const previous = await env.DB.prepare("SELECT payload FROM pm_state WHERE id = 1").first();
     if (previous) {
       const backupId = crypto.randomUUID();
-      await env.DB.prepare(
-        "INSERT INTO pm_backups (id, payload, created_at) VALUES (?, ?, CURRENT_TIMESTAMP)"
-      ).bind(backupId, previous.payload).run();
-
-      const { results: previousPhotos = [] } = await env.DB.prepare(
-        "SELECT history_id, photo_index, name, data FROM pm_photos"
-      ).all();
-      for (let i = 0; i < previousPhotos.length; i += 50) {
-        const batch = previousPhotos.slice(i, i + 50).map(p => env.DB.prepare(
-          "INSERT INTO pm_backup_photos (backup_id, history_id, photo_index, name, data) VALUES (?, ?, ?, ?, ?)"
-        ).bind(backupId, p.history_id, p.photo_index, p.name, p.data));
-        await env.DB.batch(batch);
-      }
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO pm_backups (id, payload, created_at) VALUES (?, ?, CURRENT_TIMESTAMP)").bind(backupId, previous.payload),
+        env.DB.prepare("INSERT INTO pm_backup_photos (backup_id, history_id, photo_index, name, data) SELECT ?, history_id, photo_index, name, data FROM pm_photos").bind(backupId)
+      ]);
 
       // Keep the 30 most recent daily snapshots.
       const { results: expired = [] } = await env.DB.prepare(
@@ -154,33 +138,20 @@ async function saveState(request, env, actor) {
     "ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = CURRENT_TIMESTAMP"
   ).bind(payload).run();
 
-  const { results: current = [] } = await env.DB.prepare(
-    "SELECT history_id, photo_index, name, data FROM pm_photos"
-  ).all();
-  const currentMap = new Map(current.map(p => [`${p.history_id}:${p.photo_index}`, p]));
-  const statements = [];
-
-  for (const old of current) {
-    if (!photoKeys.has(`${old.history_id}:${old.photo_index}`)) {
-      statements.push(env.DB.prepare(
-        "DELETE FROM pm_photos WHERE history_id = ? AND photo_index = ?"
-      ).bind(old.history_id, old.photo_index));
+  let photoCount = 0;
+  for (const update of photoUpdates) {
+    const { results: current = [] } = await env.DB.prepare("SELECT photo_index, name, data FROM pm_photos WHERE history_id = ?").bind(update.historyId).all();
+    const currentMap = new Map(current.map(p => [p.photo_index, p]));
+    const statements = [], keep = new Set(update.items.map((_, index) => index));
+    for (const old of current) if (!keep.has(old.photo_index)) statements.push(env.DB.prepare("DELETE FROM pm_photos WHERE history_id = ? AND photo_index = ?").bind(update.historyId, old.photo_index));
+    for (let index = 0; index < update.items.length; index++) {
+      const photo = update.items[index], old = currentMap.get(index);
+      if (!old || old.name !== photo.name || old.data !== photo.data) statements.push(env.DB.prepare("INSERT INTO pm_photos (history_id, photo_index, name, data) VALUES (?, ?, ?, ?) ON CONFLICT(history_id, photo_index) DO UPDATE SET name = excluded.name, data = excluded.data").bind(update.historyId, index, photo.name, photo.data));
     }
+    for (let i = 0; i < statements.length; i += 50) await env.DB.batch(statements.slice(i, i + 50));
+    photoCount += update.items.length;
   }
-  for (const p of photos) {
-    const old = currentMap.get(`${p.historyId}:${p.index}`);
-    if (!old || old.name !== p.name || old.data !== p.data) {
-      statements.push(env.DB.prepare(
-        "INSERT INTO pm_photos (history_id, photo_index, name, data) VALUES (?, ?, ?, ?) " +
-        "ON CONFLICT(history_id, photo_index) DO UPDATE SET name = excluded.name, data = excluded.data"
-      ).bind(p.historyId, p.index, p.name, p.data));
-    }
-  }
-
-  for (let i = 0; i < statements.length; i += 50) {
-    await env.DB.batch(statements.slice(i, i + 50));
-  }
-  return json({ ok: true, updatedAt: new Date().toISOString(), photoCount: photos.length });
+  return json({ ok: true, updatedAt: new Date().toISOString(), photoCount });
 }
 
 
@@ -290,14 +261,18 @@ export default {
       try { await env.DB.prepare("SELECT 1").first(); return json({ok:true,service:"BAI Preventive Maintenance",database:"connected"}); }
       catch { return json({ok:false,error:"D1 belum terhubung."},503); }
     }
-    if (url.pathname === "/api/state") {
+    if (url.pathname === "/api/state" || url.pathname === "/api/photos") {
       const actor = await currentActor(request, env);
       if (!actor) return json({error:"Silakan login terlebih dahulu."},401);
-      if (request.method === "GET") {
+      if (url.pathname === "/api/photos" && request.method === "GET") {
+        try { return json({photos:await readPhotos(env,url.searchParams.get("historyId"))}); }
+        catch { return json({error:"Gagal membaca dokumentasi foto."},500); }
+      }
+      if (url.pathname === "/api/state" && request.method === "GET") {
         try { return json({state:await readState(env),actor}); }
         catch { return json({error:"Gagal membaca database D1."},500); }
       }
-      if (request.method === "PUT") return saveState(request, env, actor);
+      if (url.pathname === "/api/state" && request.method === "PUT") return saveState(request, env, actor);
       return json({error:"Method tidak didukung."},405);
     }
     if (url.pathname.startsWith("/weekly/")) {
