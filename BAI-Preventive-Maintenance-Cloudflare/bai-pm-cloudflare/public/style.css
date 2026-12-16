@@ -2,3 +2,5 @@
 
 /* Cloudflare connection overlay */
 body.cloud-syncing::after{content:"Menyinkronkan data Cloudflare…";position:fixed;right:18px;top:18px;z-index:99999;background:rgba(14,25,54,.94);border:1px solid rgba(157,139,255,.45);box-shadow:0 8px 28px rgba(0,0,0,.25);border-radius:999px;padding:10px 16px;color:#fff;font:600 12px system-ui;letter-spacing:.2px;pointer-events:none;animation:cloudPulse 1.8s ease-in-out infinite}@keyframes cloudPulse{0%,100%{opacity:.78;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+
+.fieldhint{display:block;margin-top:5px;color:#71838d;font-size:11px;line-height:1.5}.aliasline{color:#9a83d8!important;font-size:11px!important;overflow-wrap:anywhere}
