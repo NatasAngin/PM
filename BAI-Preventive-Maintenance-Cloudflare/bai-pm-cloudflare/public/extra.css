@@ -802,3 +802,31 @@ footer{border-top:1px solid rgba(155,165,255,.12);padding-top:18px}
   #register:not(.history-view) .tablewrap tbody tr.area-group-row{display:block}
   #register:not(.history-view) .tablewrap tbody tr.area-group-row td{display:block}
 }
+
+
+/* Definitive table geometry: fixed seven-column grid */
+#register:not(.history-view) .tablewrap{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden}
+#register:not(.history-view) table.pm-data-table{width:100%;min-width:1280px;max-width:none;table-layout:fixed;border-collapse:collapse;white-space:normal}
+#register:not(.history-view) table.pm-data-table col:nth-child(1){width:20%}
+#register:not(.history-view) table.pm-data-table col:nth-child(2){width:13%}
+#register:not(.history-view) table.pm-data-table col:nth-child(3){width:12%}
+#register:not(.history-view) table.pm-data-table col:nth-child(4){width:15%}
+#register:not(.history-view) table.pm-data-table col:nth-child(5){width:15%}
+#register:not(.history-view) table.pm-data-table col:nth-child(6){width:10%}
+#register:not(.history-view) table.pm-data-table col:nth-child(7){width:15%}
+#register:not(.history-view) table.pm-data-table th{box-sizing:border-box;padding:14px 12px;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;font-size:10px;letter-spacing:.35px}
+#register:not(.history-view) table.pm-data-table td{box-sizing:border-box;padding:14px 12px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;line-height:1.45}
+#register:not(.history-view) table.pm-data-table td:nth-child(7){min-width:180px;white-space:normal}
+#register:not(.history-view) table.pm-data-table td:nth-child(5){overflow-wrap:anywhere}
+#register:not(.history-view) table.pm-data-table .rowactions{display:flex;flex-flow:row nowrap;align-items:center;gap:7px;min-width:0}
+#register:not(.history-view) table.pm-data-table .rowactions button{flex:0 0 auto;min-width:66px;white-space:nowrap;padding:8px 10px}
+#register:not(.history-view) table.pm-data-table .area-group-row td{white-space:normal}
+@media(max-width:760px){
+ #register:not(.history-view) .tablewrap{overflow-x:auto;overflow-y:hidden}
+ #register:not(.history-view) table.pm-data-table{display:table;width:1280px;min-width:1280px;table-layout:fixed}
+ #register:not(.history-view) table.pm-data-table thead{display:table-header-group}
+ #register:not(.history-view) table.pm-data-table tbody{display:table-row-group}
+ #register:not(.history-view) table.pm-data-table tr{display:table-row}
+ #register:not(.history-view) table.pm-data-table td{display:table-cell;padding:12px 10px}
+ #register:not(.history-view) table.pm-data-table th{display:table-cell}
+}
