@@ -702,3 +702,103 @@ footer{border-top:1px solid rgba(155,165,255,.12);padding-top:18px}
 @media(max-width:760px){
   #register.history-view .tablewrap table{min-width:1080px}
 }
+
+
+/* === INVENTORY TABLE: seven-column layout (including Alias + Actions) === */
+#register:not(.history-view) .tablewrap{
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(157,139,255,.45) transparent;
+}
+#register:not(.history-view) .tablewrap table{
+  width:100%;
+  min-width:1000px;
+  table-layout:fixed;
+  white-space:normal;
+}
+#register:not(.history-view) .tablewrap th,
+#register:not(.history-view) .tablewrap td{
+  padding:13px 10px;
+  vertical-align:middle;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  white-space:normal;
+}
+#register:not(.history-view) .tablewrap th:nth-child(1){width:22%}
+#register:not(.history-view) .tablewrap th:nth-child(2){width:14%}
+#register:not(.history-view) .tablewrap th:nth-child(3){width:12%}
+#register:not(.history-view) .tablewrap th:nth-child(4){width:16%}
+#register:not(.history-view) .tablewrap th:nth-child(5){width:14%}
+#register:not(.history-view) .tablewrap th:nth-child(6){width:10%}
+#register:not(.history-view) .tablewrap th:nth-child(7){width:12%;min-width:120px}
+#register:not(.history-view) .tablewrap td:nth-child(1) strong{overflow-wrap:anywhere}
+#register:not(.history-view) .tablewrap td:nth-child(2){min-width:0}
+#register:not(.history-view) .tablewrap td:nth-child(5){white-space:normal;overflow-wrap:anywhere;word-break:normal}
+#register:not(.history-view) .tablewrap td:nth-child(6){white-space:normal}
+#register:not(.history-view) .rowactions{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+}
+#register:not(.history-view) .rowactions button{
+  min-height:34px;
+  padding:7px 9px;
+  white-space:nowrap;
+  flex:0 0 auto;
+}
+#register:not(.history-view) #rows .area-group-row td{
+  width:auto;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+@media(max-width:1100px) and (min-width:761px){
+  #register:not(.history-view) .tablewrap table{min-width:1000px}
+}
+@media(max-width:760px){
+  #register:not(.history-view) .tablewrap{overflow:visible}
+  #register:not(.history-view) .tablewrap table,
+  #register:not(.history-view) .tablewrap tbody{display:block;width:100%;min-width:0}
+  #register:not(.history-view) .tablewrap thead{display:none}
+  #register:not(.history-view) .tablewrap tbody{display:grid;gap:10px}
+  #register:not(.history-view) .tablewrap tbody tr:not(.area-group-row){
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:0 12px;
+    padding:12px 13px;
+    border:1px solid rgba(157,139,255,.22);
+    border-radius:10px;
+    background:rgba(24,31,68,.62);
+  }
+  #register:not(.history-view) .tablewrap tbody tr:not(.area-group-row) td{
+    display:block;
+    min-width:0;
+    padding:8px 0;
+    border:0;
+    font-size:11px;
+    line-height:1.45;
+    overflow-wrap:anywhere;
+  }
+  #register:not(.history-view) .tablewrap tbody tr:not(.area-group-row) td:first-child{
+    grid-column:1/-1;
+    padding-top:2px;
+    padding-bottom:10px;
+    border-bottom:1px solid rgba(157,139,255,.18);
+    margin-bottom:3px;
+  }
+  #register:not(.history-view) .tablewrap tbody tr:not(.area-group-row) td:nth-child(2)::before{content:"ALIAS";display:block;margin-bottom:4px;font-size:8px;font-weight:700;letter-spacing:.5px;color:#aeb8dd}
+  #register:not(.history-view) .tablewrap tbody tr:not(.area-group-row) td:nth-child(3)::before{content:"KATEGORI / KONDISI";display:block;margin-bottom:4px;font-size:8px;font-weight:700;letter-spacing:.5px;color:#aeb8dd}
+  #register:not(.history-view) .tablewrap tbody tr:not(.area-group-row) td:nth-child(4)::before{content:"JADWAL / INTERVAL";display:block;margin-bottom:4px;font-size:8px;font-weight:700;letter-spacing:.5px;color:#aeb8dd}
+  #register:not(.history-view) .tablewrap tbody tr:not(.area-group-row) td:nth-child(5)::before{content:"PENANGGUNG JAWAB";display:block;margin-bottom:4px;font-size:8px;font-weight:700;letter-spacing:.5px;color:#aeb8dd}
+  #register:not(.history-view) .tablewrap tbody tr:not(.area-group-row) td:nth-child(6)::before{content:"STATUS";display:block;margin-bottom:4px;font-size:8px;font-weight:700;letter-spacing:.5px;color:#aeb8dd}
+  #register:not(.history-view) .tablewrap tbody tr:not(.area-group-row) td:nth-child(7){grid-column:1/-1;padding-top:9px}
+  #register:not(.history-view) .tablewrap tbody tr:not(.area-group-row) td:nth-child(7)::before{content:"TINDAKAN";display:block;margin-bottom:6px;font-size:8px;font-weight:700;letter-spacing:.5px;color:#aeb8dd}
+  #register:not(.history-view) .rowactions{flex-direction:row;flex-wrap:wrap}
+  #register:not(.history-view) .rowactions button{flex:1 1 auto;min-height:34px}
+  #register:not(.history-view) .tablewrap tbody tr.area-group-row{display:block}
+  #register:not(.history-view) .tablewrap tbody tr.area-group-row td{display:block}
+}
