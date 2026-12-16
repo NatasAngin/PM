@@ -24,9 +24,9 @@ function syncToCloud(next){
   return cloudQueue;
 }
 async function initCloud(){
-  document.body.classList.add('cloud-loading');
+  document.body.classList.add('cloud-syncing');
   try{
-    const response=await fetch('/api/state',{headers:{'Accept':'application/json'}});
+    const response=await fetch('/api/state',{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw new Error('API Cloudflare tidak dapat diakses ('+response.status+').');
     const result=await response.json();
     if(result.state){state=PM.validate(result.state);state.demo=false;localStorage.setItem(KEY,JSON.stringify(state));}
@@ -39,7 +39,7 @@ async function initCloud(){
     $('mode').textContent='Cloudflare belum terhubung';
     $('storageText').textContent='Mode lokal sementara. Data belum tersinkronisasi ke server; periksa konfigurasi D1 dan Worker.';
     toast('Tidak dapat terhubung ke Cloudflare: '+error.message);
-  }finally{document.body.classList.remove('cloud-loading');render();}
+  }finally{document.body.classList.remove('cloud-syncing');render();}
 }
 function commit(next){try{PM.validate(next);localStorage.setItem(KEY,JSON.stringify(next));state=next;storageOK=true;render();if(cloudReady)syncToCloud(next);return true}catch(e){toast(e.name==='QuotaExceededError'?'Penyimpanan browser penuh. Data belum disimpan. Kurangi foto atau cadangkan data terlebih dahulu.':'Belum tersimpan: '+e.message);return false}}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',6500)}
