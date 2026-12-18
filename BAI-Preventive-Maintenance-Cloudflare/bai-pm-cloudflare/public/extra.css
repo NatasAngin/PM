@@ -830,3 +830,25 @@ footer{border-top:1px solid rgba(155,165,255,.12);padding-top:18px}
  #register:not(.history-view) table.pm-data-table td{display:table-cell;padding:12px 10px}
  #register:not(.history-view) table.pm-data-table th{display:table-cell}
 }
+
+
+/* Performance mode: preserve the Galactic palette, remove expensive continuous compositing. */
+@media (prefers-reduced-motion: no-preference) {
+  *,*::before,*::after {
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+}
+body::before,.shell::after,aside,.primary,nav button.active::after,.donut,
+.stat,article,#agenda .agendarow,.brand-logo,.dot {
+  animation:none!important;
+  filter:none!important;
+}
+.stat,article,dialog,dialog::backdrop,header,aside {
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.stat,article,.donut,button,nav button.active {
+  box-shadow:none!important;
+}
