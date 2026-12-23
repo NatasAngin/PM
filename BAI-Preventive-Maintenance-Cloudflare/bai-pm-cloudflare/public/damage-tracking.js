@@ -37,6 +37,59 @@ style.textContent=`
 .damage-warning{padding:12px 14px;border:1px solid #d5a14e66;background:#79532433;color:#ffe0ae;border-radius:9px;font-size:12px;line-height:1.55;margin:12px 0}
 .damage-empty{text-align:center;padding:35px;color:#aab5d9}
 @media(max-width:760px){#damageSection .damage-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#damageSection .damage-kpi{padding:13px}#damageSection .damage-kpi b{font-size:23px}.damage-tools input,.damage-tools select{flex-basis:100%}}
+
+/* HIGH-CONTRAST LIGHT UI — scoped overrides for the global pixel theme */
+#damageSection .damage-kpi,#damageSection .damage-panel{
+ background:#ffffff!important;color:#14233d!important;border:2px solid #9fb4d2!important;
+ box-shadow:3px 3px 0 #d3deed!important;border-radius:8px!important;
+}
+#damageSection .damage-kpi small{color:#435875!important;font-size:12px!important;font-weight:700!important;letter-spacing:.2px}
+#damageSection .damage-kpi b{color:#145c36!important;font-size:32px!important;font-weight:800!important;text-shadow:none!important}
+#damageSection .damage-panel h2,#damageSection .damage-panel p,
+#damageSection .damage-panel .cardhead span,#damageSection .damage-panel td,
+#damageSection .damage-panel td strong,#damageSection .damage-panel td small,
+#damageSection .damage-panel th,#damageSection .damage-panel .tablefooter,
+#damageSection .damage-panel .tablefooter span{color:#203650!important;text-shadow:none!important}
+#damageSection .damage-panel p,#damageSection .damage-panel td small{color:#435875!important}
+#damageSection .damage-warning{
+ background:#fff4d9!important;color:#563b08!important;border:2px solid #d6ad58!important;
+ border-radius:7px!important;font-size:13px!important;line-height:1.65!important;font-weight:600!important;
+}
+#damageSection .damage-tools input,#damageSection .damage-tools select{
+ background:#fff!important;color:#14233d!important;border:2px solid #9fb4d2!important;
+}
+#damageSection .damage-pill{font-weight:800!important}
+#damageSection .damage-pill.critical{background:#ffe5e8!important;color:#8e1736!important;border-color:#dc9aa8!important}
+#damageSection .damage-pill.high{background:#fff0d7!important;color:#754600!important;border-color:#dfbd7d!important}
+#damageSection .damage-pill.medium{background:#e2f3fc!important;color:#075b78!important;border-color:#9bc8dc!important}
+#damageSection .damage-pill.low,#damageSection .damage-pill.done{background:#e7f4df!important;color:#285b13!important;border-color:#a9ca91!important}
+#damageSection .damage-pill.open{background:#e9edff!important;color:#344a86!important;border-color:#aab8e0!important}
+#damageSection .damage-empty{color:#435875!important}
+#damageDialog,#damageDetailDialog{
+ background:#fff!important;color:#14233d!important;border:2px solid #9fb4d2!important;
+ box-shadow:0 12px 36px rgba(25,49,79,.18)!important;
+}
+#damageDialog h2,#damageDetailDialog h2,#damageDialog label,#damageDetailDialog label,
+#damageDetailDialog h3,#damageDetailBody,#damageDetailBody p,#damageDetailBody dt,
+#damageDetailBody dd,#damageDetailBody strong,#damageDetailBody span{
+ color:#203650!important;text-shadow:none!important;
+}
+#damageDialog input,#damageDialog select,#damageDialog textarea,
+#damageDetailDialog input,#damageDetailDialog select,#damageDetailDialog textarea{
+ background:#fff!important;color:#14233d!important;border:2px solid #9fb4d2!important;
+}
+#damageDetailBody dl{display:grid;grid-template-columns:minmax(130px, .7fr) minmax(0,1.5fr);gap:9px 14px;margin:18px 0}
+#damageDetailBody dt{font-weight:800!important;color:#435875!important}
+#damageDetailBody dd{margin:0;color:#14233d!important;line-height:1.55;overflow-wrap:anywhere}
+#damageDetailBody .damage-event b{color:#14233d!important}
+#damageDetailBody .damage-event small{color:#435875!important}
+#damageDetailBody .damage-event p{color:#263b58!important}
+#damageDetailBody .damage-timeline{border-color:#9fb4d2!important}
+#damageDetailBody .damage-event:before{background:#087f91!important;box-shadow:none!important}
+#damageSection .damage-action{background:#e7f2ff!important;color:#123d59!important;border:2px solid #8eabc9!important}
+#damageSection .damage-action:hover{background:#d7e9ff!important}
+@media(max-width:600px){#damageDetailBody dl{grid-template-columns:1fr;gap:3px}#damageDetailBody dd{margin-bottom:9px}}
+
 `;
 document.head.append(style);
 const section=document.createElement('section');section.id='damageSection';
