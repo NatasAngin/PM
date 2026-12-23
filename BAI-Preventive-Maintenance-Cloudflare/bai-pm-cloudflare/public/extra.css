@@ -1233,3 +1233,10 @@ dialog h1,dialog h2,dialog h3,dialog p,dialog label,dialog span{color:#14233d!im
 
 /* Inline schedule/results switch for user accounts */
 .maintenance-views{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:8px;background:#edf5ff;border:1px solid #b8cde5;border-radius:8px}.maintenance-views[hidden]{display:none!important}.maintenance-views button{background:#fff!important;color:#17324f!important;border:1px solid #8faecc!important;padding:10px 16px;border-radius:5px;font-weight:700}.maintenance-views button.active{background:#d5efff!important;border:2px solid #087f91!important;color:#07536a!important;box-shadow:inset 0 -3px 0 #087f91}
+
+/* Enforce role-specific visibility; author display rules must never override hidden. */
+[hidden]{display:none!important}
+body[data-role="user"] #overview{display:none!important}
+body[data-role="user"] nav [data-page="Dashboard"],body[data-role="user"] nav [data-page="Inventaris Aset"],body[data-role="user"] nav [data-page="Riwayat Pekerjaan"]{display:none!important}
+body[data-role="user"] #add,body[data-role="user"] #export,body[data-role="user"] #uploadCSV,body[data-role="user"] #backup,body[data-role="user"] #import{display:none!important}
+body[data-role="user"] #register{margin-top:0!important}
