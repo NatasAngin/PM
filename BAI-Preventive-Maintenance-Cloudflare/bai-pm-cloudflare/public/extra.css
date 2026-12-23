@@ -1192,3 +1192,41 @@ dialog h1,dialog h2,dialog h3,dialog p,dialog label,dialog span{color:#14233d!im
  aside{background:#edf3fc!important;border-bottom-color:#a9bdd8!important}
  #register tbody tr:not(.area-group-row){background:#fff!important}
 }
+
+
+/* History detail dialog: keep the entire content reachable on every viewport. */
+#historyDialog{
+  width:min(780px,calc(100vw - 32px))!important;
+  max-width:calc(100vw - 32px)!important;
+  max-height:calc(100vh - 32px)!important;
+  max-height:calc(100dvh - 32px)!important;
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  margin:auto!important;
+  padding:22px!important;
+  scrollbar-gutter:stable;
+}
+#historyDialog>.cardhead{
+  position:sticky;
+  top:-22px;
+  z-index:3;
+  margin:-22px -22px 16px!important;
+  padding:14px 22px!important;
+  background:#fff!important;
+  border-bottom:2px solid #d5e1ef!important;
+}
+#historyDialog #historyDetail{min-width:0;overflow-wrap:anywhere}
+#historyDialog #historyDetail dl{grid-template-columns:minmax(120px,180px) minmax(0,1fr)}
+#historyDialog #historyPhotoPanel{padding-bottom:12px}
+#historyDialog #historyPhotos{max-width:100%;min-width:0}
+#historyDialog .photogrid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+#historyDialog::backdrop{background:rgba(40,61,88,.14)!important;backdrop-filter:none!important}
+@media(max-width:600px){
+  #historyDialog{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;padding:15px!important}
+  #historyDialog>.cardhead{top:-15px;margin:-15px -15px 12px!important;padding:12px 15px!important}
+  #historyDialog #historyDetail dl{grid-template-columns:1fr;gap:5px}
+  #historyDialog #historyDetail dd{margin-bottom:8px}
+}
