@@ -18,7 +18,7 @@ async function readPhotos(env, historyId) {
 }
 
 
-function allowedUserStateChange(before, after) {
+function allowedUserStateChange(before, after, actor) {
   if (!before || !after || after.version !== before.version || !Array.isArray(before.assets) || !Array.isArray(after.assets) || !Array.isArray(before.history) || !Array.isArray(after.history)) return false;
   const photoState = x => new Map(x.history.map(h=>[String(h.id),JSON.stringify([h.photos??null,!!h.photosDirty])]));
   const beforePhotos=photoState(before),afterPhotos=photoState(after);
@@ -58,6 +58,7 @@ function allowedUserStateChange(before, after) {
   }
   if(after.history.length!==before.history.length+1 || after.assets.length!==before.assets.length || JSON.stringify(after.history.slice(0,-1))!==JSON.stringify(before.history)) return false;
   const h=after.history.at(-1), asset=before.assets.find(a=>a.id===h.assetId);
+  if (!actor || h.createdBy !== actor.id) return false;
   if(!asset || h.code!==asset.code || h.name!==asset.name || h.scheduled!==asset.due) return false;
   let changed=0;
   for(let i=0;i<before.assets.length;i++) {
@@ -87,7 +88,7 @@ async function saveState(request, env, actor) {
 
   if (actor?.role === "user") {
     const previous = await env.DB.prepare("SELECT payload FROM pm_state WHERE id=1").first();
-    if (!previous || !allowedUserStateChange(JSON.parse(previous.payload), state)) return json({error:"Akun User hanya dapat mengelola aset, mencatat maintenance, dan membuat atau memperbarui tracking insiden sesuai batas akses. Perubahan ini ditolak server."},403);
+    if (!previous || !allowedUserStateChange(JSON.parse(previous.payload), state, actor)) return json({error:"Akun User hanya dapat mengelola aset, mencatat maintenance, dan membuat atau memperbarui tracking insiden sesuai batas akses. Perubahan ini ditolak server."},403);
   }
 
   const photoUpdates = [];
