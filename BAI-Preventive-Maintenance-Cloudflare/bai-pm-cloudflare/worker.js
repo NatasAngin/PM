@@ -20,12 +20,15 @@ async function readPhotos(env, historyId) {
 
 function allowedUserStateChange(before, after) {
   if (!before || !after || after.version !== before.version || !Array.isArray(before.assets) || !Array.isArray(after.assets) || !Array.isArray(before.history) || !Array.isArray(after.history)) return false;
+  const photoState = x => new Map(x.history.map(h=>[String(h.id),JSON.stringify(h.photos??null)]));
+  const beforePhotos=photoState(before),afterPhotos=photoState(after);
   const clean = x => ({...x, demo:undefined, damageCases:Array.isArray(x.damageCases)?x.damageCases:[], assets:x.assets, history:x.history.map(h=>{const c={...h};delete c.photos;return c;})});
   before=clean(before); after=clean(after);
   const strip = (x, keys) => Object.fromEntries(Object.entries(x).filter(([k]) => !keys.includes(k)));
   const beforeCases=before.damageCases||[], afterCases=after.damageCases||[];
   const withoutCases=x=>{const c={...x};delete c.damageCases;return c};
   if(JSON.stringify(withoutCases(before))===JSON.stringify(withoutCases(after)) && JSON.stringify(before.assets)===JSON.stringify(after.assets) && JSON.stringify(before.history)===JSON.stringify(after.history)){
+    if(before.history.length===after.history.length){let changedPhotoHistories=0;for(const h of before.history){const id=String(h.id);if(beforePhotos.get(id)!==afterPhotos.get(id))changedPhotoHistories++;}if(changedPhotoHistories===1)return true;}
     if(afterCases.length===beforeCases.length+1 && JSON.stringify(afterCases.slice(0,-1))===JSON.stringify(beforeCases)){
       const c=afterCases.at(-1);return !!c&&!!c.id&&c.timeline?.length===1&&c.timeline[0].status===c.status;
     }
