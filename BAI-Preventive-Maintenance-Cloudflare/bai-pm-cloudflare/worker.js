@@ -20,9 +20,9 @@ async function readPhotos(env, historyId) {
 
 function allowedUserStateChange(before, after) {
   if (!before || !after || after.version !== before.version || !Array.isArray(before.assets) || !Array.isArray(after.assets) || !Array.isArray(before.history) || !Array.isArray(after.history)) return false;
-  const photoState = x => new Map(x.history.map(h=>[String(h.id),JSON.stringify(h.photos??null)]));
+  const photoState = x => new Map(x.history.map(h=>[String(h.id),JSON.stringify([h.photos??null,!!h.photosDirty])]));
   const beforePhotos=photoState(before),afterPhotos=photoState(after);
-  const clean = x => ({...x, demo:undefined, damageCases:Array.isArray(x.damageCases)?x.damageCases:[], assets:x.assets, history:x.history.map(h=>{const c={...h};delete c.photos;return c;})});
+  const clean = x => ({...x, demo:undefined, damageCases:Array.isArray(x.damageCases)?x.damageCases:[], assets:x.assets, history:x.history.map(h=>{const c={...h};delete c.photos;delete c.photosDirty;return c;})});
   before=clean(before); after=clean(after);
   const strip = (x, keys) => Object.fromEntries(Object.entries(x).filter(([k]) => !keys.includes(k)));
   const beforeCases=before.damageCases||[], afterCases=after.damageCases||[];
@@ -94,6 +94,9 @@ async function saveState(request, env, actor) {
   for (const h of state.history) {
     if (!Array.isArray(h.photos)) continue;
     const items = h.photos;
+    // Empty arrays are placeholders in pm_state; only explicit dirty empties mean delete photos.
+    if (items.length === 0 && h.photosDirty !== true) continue;
+    delete h.photosDirty;
     if (items.length > 5) return json({ error: "Maksimal 5 foto per riwayat pekerjaan." }, 400);
     for (const p of items) {
       if (!p || typeof p.name !== "string" || p.name.length > 150 || typeof p.data !== "string" ||
