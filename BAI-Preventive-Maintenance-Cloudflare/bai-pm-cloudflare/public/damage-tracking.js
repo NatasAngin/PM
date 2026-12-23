@@ -92,6 +92,43 @@ style.textContent=`
 
 `;
 document.head.append(style);
+/* Enforce bright, readable colors for incident module after its legacy theme rules. */
+const incidentLight=document.createElement('style');
+incidentLight.id='bai-incident-light-enforced';
+incidentLight.textContent=`
+#damageSection .damage-kpis>.damage-kpi,
+#damageSection .damage-panel{
+ background:#fff!important;background-image:none!important;color:#14233d!important;
+ border:2px solid #9fb4d2!important;box-shadow:2px 2px 0 #d3deed!important;
+}
+#damageSection .damage-kpi small{color:#263b58!important;font-weight:800!important}
+#damageSection .damage-kpi b{color:#176b42!important;font-weight:900!important;text-shadow:none!important}
+#damageSection .damage-warning{
+ background:#fff4d9!important;background-image:none!important;color:#563b08!important;
+ border:2px solid #c99b39!important;box-shadow:none!important;font-weight:700!important;
+}
+#damageSection .damage-panel,
+#damageSection .damage-panel *{text-shadow:none!important}
+#damageSection .damage-panel h2,
+#damageSection .damage-panel td,
+#damageSection .damage-panel td strong,
+#damageSection .damage-panel .cardhead p,
+#damageSection .damage-panel .tablefooter,
+#damageSection .damage-panel .tablefooter span{color:#203650!important}
+#damageSection .damage-panel td small{color:#435875!important}
+#damageSection .damage-tools input,
+#damageSection .damage-tools select{background:#fff!important;color:#14233d!important;border:2px solid #9fb4d2!important}
+#damageSection .damage-action{background:#e7f2ff!important;color:#123d59!important;border:2px solid #8eabc9!important}
+#damageDialog,#damageDetailDialog{background:#fff!important;background-image:none!important;color:#14233d!important}
+#damageDialog label,#damageDetailDialog label,
+#damageDialog h2,#damageDetailDialog h2,
+#damageDetailBody,#damageDetailBody *{color:#203650!important;text-shadow:none!important}
+#damageDialog input,#damageDialog select,#damageDialog textarea,
+#damageDetailDialog input,#damageDetailDialog select,#damageDetailDialog textarea{background:#fff!important;color:#14233d!important;border:2px solid #9fb4d2!important}
+#damageSection .damage-empty{color:#435875!important}
+`;
+document.head.append(incidentLight);
+
 const section=document.createElement('section');section.id='damageSection';
 section.innerHTML=`
  <div class="cardhead"><div><div class="eyebrow">INCIDENT RESPONSE • ASSET RECOVERY</div><h2>Asset Incident & Damage Management</h2><p>Kelola seluruh insiden, aset terdampak, tindakan pemulihan, dan riwayatnya.</p></div><div class="actions"><button id="damageExport">↓ Ekspor kasus</button><button class="primary" id="damageAdd">＋ Laporkan insiden</button></div></div>
