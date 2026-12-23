@@ -852,3 +852,10 @@ body::before,.shell::after,aside,.primary,nav button.active::after,.donut,
 .stat,article,.donut,button,nav button.active {
   box-shadow:none!important;
 }
+
+
+/* Overdue maintenance callout */
+#agenda .agenda-alert{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 10px;padding:12px 14px;border:1px solid rgba(255,145,122,.28);border-radius:10px;background:linear-gradient(110deg,rgba(118,43,61,.28),rgba(44,38,86,.45))}
+#agenda .agenda-alert strong{font-size:12px;color:#ffd0c8}
+#agenda .agenda-alert button{font-size:11px;font-weight:650;padding:8px 12px;border:1px solid rgba(255,166,148,.35);border-radius:8px;background:rgba(103,50,70,.38);color:#ffe1dc;white-space:normal}
+#agenda .agenda-alert button:hover{background:rgba(135,62,82,.55);transform:translateY(-1px)}
